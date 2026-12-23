@@ -1,66 +1,74 @@
-import { tryto } from "../src/try-to.js";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { tryto } from "../src/try-to.ts";
 
 describe("tryto.ts", () => {
   // Test 1: Basic successful case with direct values
   it("returns input when it is a non-function value", () => {
-    expect(tryto("hello", "fallback")).toBe("hello");
+    assert.equal(tryto("hello", "fallback"), "hello");
   });
 
   // Test 2: Basic fallback case with direct values
   it("returns fallback when input function throws", () => {
-    expect(
+    assert.equal(
       tryto(() => {
         throw new Error("Test error");
       }, "fallback"),
-    ).toBe("fallback");
+      "fallback",
+    );
   });
 
   // Test 3: Successful case with input function
   it("returns result of input function when it succeeds", () => {
-    expect(tryto(() => "success", "fallback")).toBe("success");
+    assert.equal(
+      tryto(() => "success", "fallback"),
+      "success",
+    );
   });
 
   // Test 4: Fallback case with fallback function
   it("calls fallback function when input throws", () => {
-    expect(
+    assert.equal(
       tryto(
         () => {
           throw new Error("Test error");
         },
         () => "fallback result",
       ),
-    ).toBe("fallback result");
+      "fallback result",
+    );
   });
 
   // Test 5: Handling null input
   it("returns null input directly", () => {
-    expect(tryto(null, "fallback")).toBeNull();
+    assert.equal(tryto(null, "fallback"), null);
   });
 
   // Test 6: Handling undefined input
   it("returns undefined input directly", () => {
-    expect(tryto(undefined, "fallback")).toBeUndefined();
+    assert.equal(tryto(undefined, "fallback"), undefined);
   });
 
   // Test 7: Handling numeric input
   it("returns numeric input directly", () => {
-    expect(tryto(42, "fallback")).toBe(42);
+    assert.equal(tryto(42, "fallback"), 42);
   });
 
   // Test 8: Handling boolean input
   it("returns boolean input directly", () => {
-    expect(tryto(false, "fallback")).toBe(false);
+    assert.equal(tryto(false, "fallback"), false);
   });
 
   // Test 9: Complex object as input
   it("returns complex object input directly", () => {
     const complexObject = { a: 1, b: "test" };
-    expect(tryto(complexObject, "fallback")).toEqual(complexObject);
+    assert.deepEqual(tryto(complexObject, "fallback"), complexObject);
   });
 
   // Test 10: Async function as input (assuming tryto doesn't handle promises)
   it("returns promise from async function without resolving", () => {
     const result = tryto(async () => "async result", "fallback");
-    expect(result).toBeInstanceOf(Promise);
+    assert.ok(result instanceof Promise);
   });
 });

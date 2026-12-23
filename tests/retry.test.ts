@@ -1,4 +1,7 @@
-import { retry } from "../src/retry.js";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { retry } from "../src/retry.ts";
 
 describe("retry.ts", () => {
   const NUM_RESPONSE = 123;
@@ -7,8 +10,8 @@ describe("retry.ts", () => {
 
     const result = await retry(VALID_ASYNC);
 
-    expect(result.success).toBe(true);
-    if (result.success) expect(result.data).toBe(NUM_RESPONSE);
+    assert.equal(result.success, true);
+    if (result.success) assert.equal(result.data, NUM_RESPONSE);
   });
 
   it("should work for a promise that fails the first 2 times", async () => {
@@ -22,9 +25,9 @@ describe("retry.ts", () => {
 
     const result = await retry(FAIL_FIRST_TWO);
 
-    expect(attempt).toBe(2);
-    expect(result.success).toBe(true);
-    if (result.success) expect(result.data).toBe(NUM_RESPONSE);
+    assert.equal(attempt, 2);
+    assert.equal(result.success, true);
+    if (result.success) assert.equal(result.data, NUM_RESPONSE);
   });
 
   it("should throw the error when attempts run out", async () => {
@@ -33,7 +36,7 @@ describe("retry.ts", () => {
       throw new Error(message);
     };
     const result = await retry(FAIL_EVERY, { delay: 50, factor: 2 });
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.error).toBeInstanceOf(Error);
+    assert.equal(result.success, false);
+    if (!result.success) assert.ok(result.error instanceof Error);
   });
 });

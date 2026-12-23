@@ -1,0 +1,87 @@
+name: TryKit - Release
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - ".github/workflows/release.yaml"
+      - pnpm-lock.yaml
+      - package.json
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install dependencies 📦
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck 🧷
+        run: pnpm run precheck
+      - name: Build and test 🔨🧪
+        run: pnpm run verify
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release and tag
+      id-token: write # npm trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install dependencies 📦
+        run: pnpm install --frozen-lockfile
+
+      - name: Check if version is already published 🔍
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "trykit@$VERSION" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "trykit@$VERSION is already on npm, skipping publish."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Extract changelog section 📝
+        if: steps.version.outputs.published == 'false'
+        run: |
+          awk -v v="## ${{ steps.version.outputs.version }}" '$0 == v {f=1; next} /^## / {f=0} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section for ${{ steps.version.outputs.version }}. Run 'pnpm release <patch|minor|major>'."
+            exit 1
+          fi
+
+      - name: Build 🏗
+        if: steps.version.outputs.published == 'false'
+        run: pnpm run build
+
+      - name: Publish to npm 🚀
+        if: steps.version.outputs.published == 'false'
+        run: pnpm publish --provenance
+
+      - name: Create GitHub release 🏷
+        if: steps.version.outputs.published == 'false'
+        run: gh release create "v${{ steps.version.outputs.version }}" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

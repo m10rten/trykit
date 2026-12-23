@@ -1,6 +1,9 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
 import { z } from "zod";
 
-import { tryparse } from "../src/try-parse.js";
+import { tryparse } from "../src/try-parse.ts";
 
 describe("tryparse.ts", () => {
   describe("zod", () => {
@@ -10,15 +13,15 @@ describe("tryparse.ts", () => {
     it("Should fail with a zod schema", () => {
       const result = tryparse(schema, "fails");
 
-      expect(result.success).toBe(false);
+      assert.equal(result.success, false);
     });
 
     it("should work with valid data object", () => {
       const result = tryparse(schema, { hello: "works" });
 
-      expect(result.success).toBe(true);
+      assert.equal(result.success, true);
       if (result.success) {
-        expect(result.data.hello).toBe("works");
+        assert.equal(result.data.hello, "works");
       }
     });
   });
@@ -32,19 +35,19 @@ describe("tryparse.ts", () => {
     it("should work with valid json string", () => {
       const result = tryparse(JSON, jsonString);
 
-      expect(result.success).toBe(true);
+      assert.equal(result.success, true);
       if (result.success) {
-        expect(result.data.name).toBe("John Doe");
+        assert.equal(result.data.name, "John Doe");
       }
     });
 
     it("should error when parsing invalid string", () => {
       const result = tryparse(JSON, faultyJsonString);
 
-      expect(result.success).toBe(false);
+      assert.equal(result.success, false);
 
       if (!result.success) {
-        expect(result.error).toBeDefined();
+        assert.notEqual(result.error, undefined);
       }
     });
   });

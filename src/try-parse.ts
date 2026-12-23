@@ -1,7 +1,6 @@
-import { safetry, type SafeTryResult } from "./safe-try.js";
+import { safetry, type SafeTryResult } from "./safe-try.ts";
 
 export type TryParseSchema<T> = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   parse: ((input: unknown) => T) | ((input: any) => T) | ((input: unknown, ...args: unknown[]) => T);
 };
 

@@ -1,4 +1,7 @@
-import { safetry } from "../src/safe-try.js";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { safetry } from "../src/safe-try.ts";
 
 describe("safe-try.ts", () => {
   const RESPONSE = 123;
@@ -20,75 +23,75 @@ describe("safe-try.ts", () => {
   it("should test if a valid promise is being handled", async () => {
     const result = await safetry(VALID_PROMISE);
 
-    expect(result.success).toBe(true);
+    assert.equal(result.success, true);
 
     if (result.success) {
-      expect(result.data).toBe(RESPONSE);
+      assert.equal(result.data, RESPONSE);
     }
   });
 
   it("should throw TypeError if the error is not of type Error", async () => {
     const result = safetry(NO_ERROR_SYNC);
-    expect(result.success).toBe(false);
+    assert.equal(result.success, false);
     if (!result.success) {
-      expect(result.error).toBeInstanceOf(TypeError);
+      assert.ok(result.error instanceof TypeError);
     }
   });
 
   it("should test if the rejected promise has an error object if the success is false", async () => {
     const result = await safetry(FAILING_PROMISE);
-    expect(result.success).toBe(false);
+    assert.equal(result.success, false);
 
     if (!result.success) {
-      expect(result.error).toBeInstanceOf(Error);
+      assert.ok(result.error instanceof Error);
     }
   });
 
   it("should have an error object if the success is false with async functions", async () => {
     const result = await safetry(FAILING_ASYNC);
-    expect(result.success).toBe(false);
+    assert.equal(result.success, false);
 
     if (!result.success) {
-      expect(result.error).toBeInstanceOf(Error);
-      expect(result.error.message).toBe(ERROR);
+      assert.ok(result.error instanceof Error);
+      assert.equal(result.error.message, ERROR);
     }
   });
 
   it("should work for function class", async () => {
     const result = safetry(new Function());
-    expect(result.success).toBe(true);
+    assert.equal(result.success, true);
     if (result.success) {
-      expect(result.data).toBe(undefined);
+      assert.equal(result.data, undefined);
     }
   });
 
   it("should test if a valid async function is being handled", async () => {
     const result = await safetry(VALID_ASYNC);
 
-    expect(result.success).toBe(true);
+    assert.equal(result.success, true);
 
     if (result.success) {
-      expect(result.data).toBe(RESPONSE);
+      assert.equal(result.data, RESPONSE);
     }
   });
 
   it("should have an error object if the success is false with sync function", async () => {
     const result = safetry(FAILING_SYNC);
-    expect(result.success).toBe(false);
+    assert.equal(result.success, false);
 
     if (!result.success) {
-      expect(result.error).toBeInstanceOf(Error);
-      expect(result.error.message).toBe(ERROR);
+      assert.ok(result.error instanceof Error);
+      assert.equal(result.error.message, ERROR);
     }
   });
 
   it("should test if a valid sync function is being handled", async () => {
     const result = safetry(VALID_SYNC);
 
-    expect(result.success).toBe(true);
+    assert.equal(result.success, true);
 
     if (result.success) {
-      expect(result.data).toBe(RESPONSE);
+      assert.equal(result.data, RESPONSE);
     }
   });
 });
