@@ -1,10 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Arguments, ExpectFuncion, IsPromise, ReturnTypeOf } from "./types";
+import type { Arguments, ExpectFuncion, IsPromise, ReturnTypeOf } from "./types.ts";
 
 abstract class BasePipeline<Args extends any[], Return, Func extends ExpectFuncion<Args, Return>> {
   protected _actions: ExpectFuncion<any[], any>[];
+  protected readonly initialAction: Func;
 
-  constructor(protected readonly initialAction: Func) {
+  constructor(initialAction: Func) {
+    this.initialAction = initialAction;
     this._actions = [initialAction];
   }
 

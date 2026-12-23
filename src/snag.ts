@@ -1,9 +1,7 @@
-import { safetry } from "./safe-try.js";
+import { safetry } from "./safe-try.ts";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ErrorConstructor = new (...args: any[]) => Error;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 class Snag<T, Args extends any[]> {
   private promise: (...args: Args) => Promise<T>;
   private handlers: Map<ErrorConstructor, (error: Error) => void> = new Map();
@@ -36,7 +34,6 @@ class Snag<T, Args extends any[]> {
   go = this.execute;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function snag<T, Args extends any[]>(promise: (...args: Args) => Promise<T> | T): Snag<T, Args> {
   const wrappedPromise = async (...args: Args): Promise<T> => {
     const result = promise(...args);

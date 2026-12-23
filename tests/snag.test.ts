@@ -1,11 +1,14 @@
-import { snag } from "../src/snag.js";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { snag } from "../src/snag.ts";
 
 describe("snag.ts", () => {
   // Test successful promise execution
   it("should resolve with the correct value", async () => {
     const query = snag(() => Promise.resolve("success"));
     const result = await query.execute();
-    expect(result).toBe("success");
+    assert.equal(result, "success");
   });
 
   // Test error handling with registered handler
@@ -14,7 +17,7 @@ describe("snag.ts", () => {
     const query = snag(() => Promise.reject(customError)).on(Error, (err) => `Caught: ${err.message}`);
 
     const result = await query.execute();
-    expect(result).toBe("Caught: Custom error");
+    assert.equal(result, "Caught: Custom error");
   });
 
   // Test error re-throwing when no handler matches
@@ -22,7 +25,7 @@ describe("snag.ts", () => {
     const customError = new Error("Unhandled error");
     const query = snag(() => Promise.reject(customError));
 
-    await expect(query.execute()).rejects.toThrow("Unhandled error");
+    await assert.rejects(query.execute(), /Unhandled error/);
   });
 
   // Test multiple error handlers
@@ -33,28 +36,28 @@ describe("snag.ts", () => {
       .on(Error, () => "Generic Error");
 
     const result = await query.execute();
-    expect(result).toBe("Custom Error");
+    assert.equal(result, "Custom Error");
   });
 
   // Test aliases (run and go)
   it("should work with run and go aliases", async () => {
     const query = snag(() => Promise.resolve("success"));
-    expect(await query.run()).toBe("success");
-    expect(await query.go()).toBe("success");
+    assert.equal(await query.run(), "success");
+    assert.equal(await query.go(), "success");
   });
 
   // Test with synchronous function
   it("should work with synchronous functions", async () => {
     const query = snag(() => "sync result");
     const result = await query.execute();
-    expect(result).toBe("sync result");
+    assert.equal(result, "sync result");
   });
 
   // Test with function arguments
   it("should pass arguments correctly", async () => {
     const query = snag((a: number, b: number) => Promise.resolve(a + b));
     const result = await query.execute(2, 3);
-    expect(result).toBe(5);
+    assert.equal(result, 5);
   });
 
   // Test chaining multiple handlers
@@ -67,7 +70,7 @@ describe("snag.ts", () => {
       .on(Error2, () => "Error2");
 
     const result = await query.execute();
-    expect(result).toBe("Error2");
+    assert.equal(result, "Error2");
   });
 
   // Test error in handler
@@ -76,6 +79,6 @@ describe("snag.ts", () => {
       throw new Error("Handler error");
     });
 
-    await expect(query.execute()).rejects.toThrow("Handler error");
+    await assert.rejects(query.execute(), /Handler error/);
   });
 });

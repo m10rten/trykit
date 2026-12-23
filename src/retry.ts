@@ -1,4 +1,4 @@
-import { safetry } from "./safe-try.js";
+import { safetry } from "./safe-try.ts";
 
 export type RetryConfig = {
   attempts?: number;
